@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Customer Search{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="section-label">LOOKUP</div>
+  <h1 class="page-title">Customer Search</h1>
+  <p class="page-subtitle">Find any customer by ID and view their full profile and churn history</p>
+</div>
+
+<!-- ── Search Box ──────────────────────────────────────────── -->
+<div class="card-glass p-4 mb-4" style="max-width:600px">
+  <form method="GET" action="{{ url_for('search') }}" id="searchForm">
+    <label class="form-label-custom" for="q">Search by Customer ID</label>
+    <div class="d-flex gap-2">
+      <div class="search-box flex-fill">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" id="q" name="q" class="form-control-custom"
+          style="padding-left:2.75rem;border-radius:99px"
+          placeholder="e.g. TLC-00042"
+          value="{{ query }}" autocomplete="off"/>
+      </div>
+      <button type="submit" class="btn btn-primary-gradient px-4">
+        Search
+      </button>
+    </div>
+  </form>
+</div>
+
+{% if query and not customer %}
+<div class="card-glass p-4 text-center" style="max-width:480px">
+  <div style="font-size:3rem;margin-bottom:1rem">🔍</div>
+  <h5 style="font-weight:700;color:var(--text-primary)">No customer found</h5>
+  <p style="color:var(--text-muted);font-size:0.9rem">No customer with ID <strong>"{{ query }}"</strong> exists in the database.</p>
+  <a href="{{ url_for('search') }}" class="btn btn-outline-primary-custom btn-sm mt-1">Clear Search</a>
+</div>
+{% endif %}
+
+{% if customer %}
+<div class="row g-4 animate-fadeIn">
+  <!-- ── Profile Card ──────────────────────────────────────── -->
+  <div class="col-lg-4">
+    <div class="card-glass p-4 text-center">
+      <div style="width:72px;height:72px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.8rem;color:#fff;font-weight:800">
+        {{ customer.gender[0] if customer.gender else '?' }}
+      </div>
+      <h5 style="font-weight:700;color:var(--text-primary);margin-bottom:0.25rem">{{ customer.customer_id }}</h5>
+      <div class="mb-3 d-flex flex-wrap gap-2 justify-content-center">
+        <span class="badge-custom {% if customer.churn=='Yes' %}badge-yes{% else %}badge-no{% endif %}" style="font-size:0.75rem">
+          {% if customer.churn=='Yes' %}⚠️ Churned (Historical){% else %}✅ Active (Historical){% endif %}
+        </span>
+      </div>
+
+      {% if prediction_result %}
+      <div class="p-3 mb-3 text-start" style="background:rgba(99,102,241,0.06);border-radius:var(--radius-md);border:1px solid var(--border-color)">
+        <div style="font-size:0.7rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem">ML Prediction Analysis</div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span style="font-size:0.8rem;color:var(--text-secondary)">Predicted Churn:</span>
+          <span class="badge-custom {% if prediction_result.prediction=='Yes' %}badge-yes{% else %}badge-no{% endif %}" style="font-size:0.72rem">
+            {{ prediction_result.prediction }}
+          </span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span style="font-size:0.8rem;color:var(--text-secondary)">Churn Probability:</span>
+          <span style="font-size:0.85rem;font-weight:700;color:var(--text-primary)">{{ prediction_result.probability }}%</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <span style="font-size:0.8rem;color:var(--text-secondary)">Risk Level:</span>
+          <span class="risk-badge risk-{{ prediction_result.risk_level | lower }}" style="font-size:0.7rem;padding:0.2rem 0.5rem">{{ prediction_result.risk_level }}</span>
+        </div>
+      </div>
+      {% endif %}
+      <div class="d-flex flex-column gap-2 text-start">
+        {% for label, value in [
+          ('Gender', customer.gender),
+          ('Senior Citizen', 'Yes' if customer.senior_citizen else 'No'),
+          ('Partner', customer.partner),
+          ('Dependents', customer.dependents),
+          ('Tenure', (customer.tenure|string) + ' months'),
+        ] %}
+        <div class="d-flex justify-content-between align-items-center"
+          style="padding:0.4rem 0;border-bottom:1px solid var(--border-color)">
+          <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600">{{ label }}</span>
+          <span style="font-size:0.85rem;font-weight:600;color:var(--text-primary)">{{ value }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Subscription Details ──────────────────────────────── -->
+  <div class="col-lg-4">
+    <div class="card-glass p-4 h-100">
+      <h6 style="font-weight:700;color:var(--text-primary);margin-bottom:1.2rem">
+        <i class="bi bi-wifi text-primary me-2"></i>Subscription Details
+      </h6>
+      <div class="d-flex flex-column gap-2">
+        {% for label, value in [
+          ('Phone Service', customer.phone_service),
+          ('Multiple Lines', customer.multiple_lines),
+          ('Internet Service', customer.internet_service),
+          ('Online Security', customer.online_security),
+          ('Online Backup', customer.online_backup),
+          ('Device Protection', customer.device_protection),
+          ('Tech Support', customer.tech_support),
+          ('Streaming TV', customer.streaming_tv),
+          ('Streaming Movies', customer.streaming_movies),
+        ] %}
+        <div class="d-flex justify-content-between align-items-center"
+          style="padding:0.35rem 0;border-bottom:1px solid var(--border-color)">
+          <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600">{{ label }}</span>
+          <span class="badge-custom {% if value=='Yes' %}badge-no{% elif value=='No' %}badge-yes{% else %}badge-low{% endif %}"
+            style="font-size:0.72rem">
+            {{ value }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Payment Info ──────────────────────────────────────── -->
+  <div class="col-lg-4">
+    <div class="card-glass p-4 mb-3">
+      <h6 style="font-weight:700;color:var(--text-primary);margin-bottom:1.2rem">
+        <i class="bi bi-credit-card text-primary me-2"></i>Payment Information
+      </h6>
+      <div class="d-flex flex-column gap-2">
+        {% for label, value in [
+          ('Contract', customer.contract),
+          ('Paperless Billing', customer.paperless_billing),
+          ('Payment Method', customer.payment_method),
+        ] %}
+        <div class="d-flex justify-content-between align-items-center"
+          style="padding:0.4rem 0;border-bottom:1px solid var(--border-color)">
+          <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600">{{ label }}</span>
+          <span style="font-size:0.82rem;font-weight:600;color:var(--text-primary);text-align:right;max-width:55%">{{ value }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <!-- Charge KPIs -->
+      <div class="row g-2 mt-3">
+        <div class="col-6">
+          <div style="background:rgba(99,102,241,0.08);border-radius:var(--radius-sm);padding:0.75rem;text-align:center">
+            <div style="font-size:1.3rem;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;color:var(--primary)">${{ "%.2f"|format(customer.monthly_charges) }}</div>
+            <div style="font-size:0.7rem;color:var(--text-muted);font-weight:600">Monthly</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div style="background:rgba(16,185,129,0.08);border-radius:var(--radius-sm);padding:0.75rem;text-align:center">
+            <div style="font-size:1.3rem;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;color:#10b981">${{ "%.0f"|format(customer.total_charges) }}</div>
+            <div style="font-size:0.7rem;color:var(--text-muted);font-weight:600">Total</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick predict CTA -->
+    <div class="card-glass p-3 text-center">
+      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.75rem">Run a fresh churn prediction for this customer</p>
+      <a href="{{ url_for('predict') }}?customer_id={{ customer.customer_id }}" class="btn btn-primary-gradient w-100">
+        <i class="bi bi-cpu me-2"></i>Predict Now
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ── Prediction History ──────────────────────────────────── -->
+{% if predictions %}
+<div class="mt-4 animate-fadeIn">
+  <h6 style="font-weight:700;color:var(--text-primary);margin-bottom:1rem">
+    <i class="bi bi-clock-history text-primary me-2"></i>Prediction History
+  </h6>
+  <div class="card-glass" style="overflow:hidden">
+    <table class="table-custom">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Prediction</th>
+          <th>Probability</th>
+          <th>Risk Level</th>
+          <th>Confidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td style="color:var(--text-muted);font-size:0.82rem">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td><span class="badge-custom {% if p.prediction=='Yes' %}badge-yes{% else %}badge-no{% endif %}">{{ p.prediction }}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.5rem">
+              <div style="flex:1;height:4px;background:rgba(99,102,241,0.1);border-radius:99px;overflow:hidden">
+                <div style="height:100%;width:{{ p.probability }}%;background:{% if p.probability>65 %}#ef4444{% elif p.probability>35 %}#f59e0b{% else %}#10b981{% endif %};border-radius:99px"></div>
+              </div>
+              <span style="font-size:0.82rem;font-weight:600;min-width:40px">{{ p.probability }}%</span>
+            </div>
+          </td>
+          <td><span class="badge-custom badge-{{ p.risk_level|lower }}">{{ p.risk_level }}</span></td>
+          <td style="font-weight:600;font-size:0.85rem">{{ p.confidence }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% elif query and customer %}
+<div class="mt-4 card-glass p-3 text-center" style="color:var(--text-muted);font-size:0.875rem">
+  <i class="bi bi-clock-history me-2"></i>No prediction history for this customer yet.
+</div>
+{% endif %}
+{% endif %}
+
+{% if not query %}
+<!-- Empty state -->
+<div class="text-center mt-5" style="color:var(--text-muted)">
+  <div style="font-size:4rem;margin-bottom:1rem">🔍</div>
+  <h5 style="font-weight:700;color:var(--text-primary)">Search for a Customer</h5>
+  <p style="font-size:0.9rem">Enter a Customer ID above to view their profile, subscription details, and churn history.</p>
+  <p style="font-size:0.8rem">Try searching for <code style="color:var(--primary)">TLC-00001</code> to get started.</p>
+</div>
+{% endif %}
+{% endblock %}

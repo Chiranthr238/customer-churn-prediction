@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% block title %}Predict Churn{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="section-label">ML INFERENCE</div>
+  <h1 class="page-title">Customer Churn Prediction</h1>
+  <p class="page-subtitle">Fill in customer details to get an instant churn prediction with risk analysis</p>
+</div>
+
+<div class="row g-4">
+  <!-- ── Prediction Form ──────────────────────────────────── -->
+  <div class="col-lg-7">
+    <div class="card-glass p-4">
+      <form method="POST" action="{{ url_for('predict') }}" id="predictionForm" novalidate>
+
+        <!-- Optional Customer ID -->
+        <div class="mb-4">
+          <label class="form-label-custom" for="customer_id">Customer ID <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+          <input type="text" id="customer_id" name="customer_id" class="form-control-custom"
+            placeholder="e.g. TLC-00042" value="{{ form_data.get('customer_id','') }}"/>
+        </div>
+
+        <!-- Section: Demographics -->
+        <div class="form-section-title"><span>👤</span> Demographics</div>
+        <div class="row g-3 mb-4">
+          <div class="col-sm-4">
+            <label class="form-label-custom">Gender *</label>
+            <select name="gender" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="Male"   {% if form_data.get('gender')=='Male'   %}selected{% endif %}>Male</option>
+              <option value="Female" {% if form_data.get('gender')=='Female' %}selected{% endif %}>Female</option>
+            </select>
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label-custom">Senior Citizen *</label>
+            <select name="senior_citizen" class="form-control-custom form-select-custom" required>
+              <option value="0" {% if form_data.get('SeniorCitizen')==0 %}selected{% endif %}>No</option>
+              <option value="1" {% if form_data.get('SeniorCitizen')==1 %}selected{% endif %}>Yes</option>
+            </select>
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label-custom">Partner *</label>
+            <select name="partner" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="Yes" {% if form_data.get('Partner')=='Yes' %}selected{% endif %}>Yes</option>
+              <option value="No"  {% if form_data.get('Partner')=='No'  %}selected{% endif %}>No</option>
+            </select>
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label-custom">Dependents *</label>
+            <select name="dependents" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="Yes" {% if form_data.get('Dependents')=='Yes' %}selected{% endif %}>Yes</option>
+              <option value="No"  {% if form_data.get('Dependents')=='No'  %}selected{% endif %}>No</option>
+            </select>
+          </div>
+          <div class="col-sm-8">
+            <label class="form-label-custom">Tenure (months) *</label>
+            <input type="number" name="tenure" class="form-control-custom" min="0" max="72" required
+              placeholder="e.g. 12" value="{{ form_data.get('tenure','') }}"/>
+          </div>
+        </div>
+
+        <!-- Section: Phone Services -->
+        <div class="form-section-title"><span>📱</span> Phone Services</div>
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <label class="form-label-custom">Phone Service *</label>
+            <select name="phone_service" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="Yes" {% if form_data.get('PhoneService')=='Yes' %}selected{% endif %}>Yes</option>
+              <option value="No"  {% if form_data.get('PhoneService')=='No'  %}selected{% endif %}>No</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label-custom">Multiple Lines *</label>
+            <select name="multiple_lines" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="Yes" {% if form_data.get('MultipleLines')=='Yes' %}selected{% endif %}>Yes</option>
+              <option value="No"  {% if form_data.get('MultipleLines')=='No'  %}selected{% endif %}>No</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Section: Internet Services -->
+        <div class="form-section-title"><span>🌐</span> Internet Services</div>
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <label class="form-label-custom">Internet Service *</label>
+            <select name="internet_service" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="DSL"          {% if form_data.get('InternetService')=='DSL'          %}selected{% endif %}>DSL</option>
+              <option value="Fiber optic"  {% if form_data.get('InternetService')=='Fiber optic'  %}selected{% endif %}>Fiber Optic</option>
+              <option value="No"           {% if form_data.get('InternetService')=='No'           %}selected{% endif %}>No Internet</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label-custom">Online Security *</label>
+            <select name="online_security" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="Yes" {% if form_data.get('OnlineSecurity')=='Yes' %}selected{% endif %}>Yes</option>
+              <option value="No"  {% if form_data.get('OnlineSecurity')=='No'  %}selected{% endif %}>No</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label-custom">Online Backup *</label>
+            <select name="online_backup" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="Yes" {% if form_data.get('OnlineBackup')=='Yes' %}selected{% endif %}>Yes</option>
+              <option value="No"  {% if form_data.get('OnlineBackup')=='No'  %}selected{% endif %}>No</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label-custom">Device Protection *</label>
+            <select name="device_protection" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="Yes" {% if form_data.get('DeviceProtection')=='Yes' %}selected{% endif %}>Yes</option>
+              <option value="No"  {% if form_data.get('DeviceProtection')=='No'  %}selected{% endif %}>No</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label-custom">Tech Support *</label>
+            <select name="tech_support" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="Yes" {% if form_data.get('TechSupport')=='Yes' %}selected{% endif %}>Yes</option>
+              <option value="No"  {% if form_data.get('TechSupport')=='No'  %}selected{% endif %}>No</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label-custom">Streaming TV *</label>
+            <select name="streaming_tv" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="Yes" {% if form_data.get('StreamingTV')=='Yes' %}selected{% endif %}>Yes</option>
+              <option value="No"  {% if form_data.get('StreamingTV')=='No'  %}selected{% endif %}>No</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label-custom">Streaming Movies *</label>
+            <select name="streaming_movies" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="Yes" {% if form_data.get('StreamingMovies')=='Yes' %}selected{% endif %}>Yes</option>
+              <option value="No"  {% if form_data.get('StreamingMovies')=='No'  %}selected{% endif %}>No</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Section: Account -->
+        <div class="form-section-title"><span>💳</span> Account & Billing</div>
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <label class="form-label-custom">Contract Type *</label>
+            <select name="contract" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="Month-to-month" {% if form_data.get('Contract')=='Month-to-month' %}selected{% endif %}>Month-to-Month</option>
+              <option value="One year"       {% if form_data.get('Contract')=='One year'       %}selected{% endif %}>One Year</option>
+              <option value="Two year"       {% if form_data.get('Contract')=='Two year'       %}selected{% endif %}>Two Year</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label-custom">Paperless Billing *</label>
+            <select name="paperless_billing" class="form-control-custom form-select-custom" required>
+              <option value="">Select</option>
+              <option value="Yes" {% if form_data.get('PaperlessBilling')=='Yes' %}selected{% endif %}>Yes</option>
+              <option value="No"  {% if form_data.get('PaperlessBilling')=='No'  %}selected{% endif %}>No</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label-custom">Payment Method *</label>
+            <select name="payment_method" class="form-control-custom form-select-custom" required>
+              <option value="">Select payment method</option>
+              <option value="Electronic check"              {% if form_data.get('PaymentMethod')=='Electronic check'              %}selected{% endif %}>Electronic Check</option>
+              <option value="Mailed check"                  {% if form_data.get('PaymentMethod')=='Mailed check'                  %}selected{% endif %}>Mailed Check</option>
+              <option value="Bank transfer (automatic)"     {% if form_data.get('PaymentMethod')=='Bank transfer (automatic)'     %}selected{% endif %}>Bank Transfer (Automatic)</option>
+              <option value="Credit card (automatic)"       {% if form_data.get('PaymentMethod')=='Credit card (automatic)'       %}selected{% endif %}>Credit Card (Automatic)</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label-custom">Monthly Charges ($) *</label>
+            <input type="number" name="monthly_charges" class="form-control-custom" min="0" max="200" step="0.01" required
+              placeholder="e.g. 65.50" value="{{ form_data.get('MonthlyCharges','') }}"/>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label-custom">Total Charges ($) *</label>
+            <input type="number" name="total_charges" class="form-control-custom" min="0" step="0.01" required
+              placeholder="e.g. 786.00" value="{{ form_data.get('TotalCharges','') }}"/>
+          </div>
+        </div>
+
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn btn-primary-gradient px-4 py-2 flex-fill" style="font-size:1rem">
+            <i class="bi bi-cpu me-2"></i>Run Prediction
+          </button>
+          <button type="reset" class="btn btn-outline-secondary px-3"
+            style="border-radius:var(--radius-md);border-color:var(--border-color);color:var(--text-secondary)">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Result Panel ─────────────────────────────────────── -->
+  <div class="col-lg-5">
+    {% if result %}
+    <div class="result-card {% if result.prediction=='Yes' %}churn-yes{% else %}churn-no{% endif %} animate-slideUp mb-4">
+      <div class="text-center mb-3">
+        <div class="result-badge {% if result.prediction=='Yes' %}badge-churn{% else %}badge-safe{% endif %} mb-2">
+          {% if result.prediction=='Yes' %}⚠️ Likely to Churn{% else %}✅ Not Likely to Churn{% endif %}
+        </div>
+        <div id="probGauge" class="my-3 d-flex justify-content-center"></div>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+          <div class="text-center">
+            <div style="font-size:0.72rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.08em">Risk Level</div>
+            <div class="risk-badge risk-{{ result.risk_level | lower }} mt-1">{{ result.risk_level }}</div>
+          </div>
+          <div class="text-center">
+            <div style="font-size:0.72rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.08em">Confidence</div>
+            <div style="font-size:1.4rem;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;color:var(--text-primary)">{{ result.confidence }}%</div>
+          </div>
+        </div>
+      </div>
+      <hr style="border-color:var(--border-color);margin:1rem 0">
+      <div style="font-size:0.78rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem">Key Inputs</div>
+      <div class="row g-2">
+        {% for label, key in [('Contract','Contract'),('Tenure','tenure'),('Monthly $','MonthlyCharges'),('Internet','InternetService'),('Tech Support','TechSupport'),('Payment','PaymentMethod')] %}
+        <div class="col-6">
+          <div style="background:rgba(99,102,241,0.06);border-radius:var(--radius-sm);padding:0.5rem 0.75rem">
+            <div style="font-size:0.7rem;color:var(--text-muted)">{{ label }}</div>
+            <div style="font-size:0.85rem;font-weight:600;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ form_data.get(key, 'N/A') }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="mt-3 d-flex gap-2">
+        <a href="{{ url_for('retention') }}" class="btn btn-sm flex-fill"
+          style="background:rgba(99,102,241,0.12);color:var(--primary);border-radius:var(--radius-sm);font-weight:600">
+          <i class="bi bi-heart me-1"></i>Retention Tips
+        </a>
+        <a href="{{ url_for('reports') }}" class="btn btn-sm flex-fill"
+          style="background:rgba(16,185,129,0.1);color:#10b981;border-radius:var(--radius-sm);font-weight:600">
+          <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Info card -->
+    <div class="card-glass p-4">
+      <h6 style="font-weight:700;color:var(--text-primary);margin-bottom:1rem"><i class="bi bi-info-circle text-primary me-2"></i>How It Works</h6>
+      <div class="d-flex flex-column gap-3">
+        {% for step, desc in [('1. Enter Data','Fill in the 19 customer features on the left form.'),('2. ML Inference','Our best model (Random Forest / Gradient Boosting) processes the features.'),('3. Risk Score','Get a probability score, risk level, and confidence rating.'),('4. Take Action','Use Retention Recommendations to reduce churn.')] %}
+        <div class="d-flex gap-3">
+          <div style="width:28px;height:28px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.7rem;font-weight:700;flex-shrink:0">
+            {{ loop.index }}
+          </div>
+          <div>
+            <div style="font-weight:600;color:var(--text-primary);font-size:0.875rem">{{ step }}</div>
+            <div style="color:var(--text-muted);font-size:0.8rem">{{ desc }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <hr style="border-color:var(--border-color)">
+      <h6 style="font-weight:700;color:var(--text-primary);margin-bottom:0.75rem">Risk Levels</h6>
+      {% for level, color, desc in [('Low','#10b981','< 35% probability — stable customer'),('Medium','#f59e0b','35–65% probability — monitor closely'),('High','#ef4444','> 65% probability — immediate action needed')] %}
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="risk-badge risk-{{ level | lower }}" style="min-width:65px;text-align:center">{{ level }}</div>
+        <span style="font-size:0.8rem;color:var(--text-muted)">{{ desc }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  {% if result %}
+  const prob = {{ result.probability }};
+  const color = {% if result.risk_level == 'High' %}'#ef4444'{% elif result.risk_level == 'Medium' %}'#f59e0b'{% else %}'#10b981'{% endif %};
+  drawGauge('probGauge', Math.round(prob), color);
+  {% endif %}
+
+  // Auto-calculate total charges
+  const tenureInput  = document.querySelector('[name="tenure"]');
+  const monthlyInput = document.querySelector('[name="monthly_charges"]');
+  const totalInput   = document.querySelector('[name="total_charges"]');
+  function updateTotal() {
+    const t = parseFloat(tenureInput.value) || 0;
+    const m = parseFloat(monthlyInput.value) || 0;
+    if (t > 0 && m > 0 && !totalInput.value) {
+      totalInput.value = (t * m).toFixed(2);
+    }
+  }
+  tenureInput?.addEventListener('blur', updateTotal);
+  monthlyInput?.addEventListener('blur', updateTotal);
+});
+</script>
+{% endblock %}

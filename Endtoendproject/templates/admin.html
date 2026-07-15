@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="section-label">ADMINISTRATION</div>
+  <h1 class="page-title">System Admin Panel</h1>
+  <p class="page-subtitle">Monitor model diagnostics, database metrics, and user activity</p>
+</div>
+
+<!-- ── KPI Cards ── -->
+<div class="row g-3 mb-4">
+  {% set admin_kpis = [
+    ('Total Predictions', total_predictions, '🤖', 'linear-gradient(135deg,#6366f1,#8b5cf6)', 'bg-primary-soft', '#6366f1'),
+    ('Registered Users', total_users, '👥', 'linear-gradient(135deg,#10b981,#059669)', 'bg-success-soft', '#10b981'),
+    ('High Risk Churns', high_risk, '⚠️', 'linear-gradient(135deg,#ef4444,#dc2626)', 'bg-danger-soft', '#ef4444'),
+    ('Database Size', db_stats.customers, '📦', 'linear-gradient(135deg,#3b82f6,#2563eb)', 'bg-info-soft', '#3b82f6')
+  ] %}
+  {% for label, value, icon, gradient, bg, color in admin_kpis %}
+  <div class="col-6 col-md-3">
+    <div class="kpi-card" style="--kpi-accent:{{ gradient }}">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div class="kpi-icon {{ bg }}" style="color:{{ color }}">{{ icon }}</div>
+      </div>
+      <div class="kpi-value" data-counter="{{ value }}">{{ value }}</div>
+      <div class="kpi-label mt-1">{{ label }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- ── Column 1: Model Diagnostics ── -->
+  <div class="col-lg-7">
+    <div class="card-glass p-4 h-100">
+      <h5 class="fw-bold mb-3" style="color:var(--text-primary)"><i class="bi bi-cpu text-primary me-2"></i>Active Model Diagnostics</h5>
+      {% if model_meta %}
+      <div style="background:rgba(99,102,241,0.04);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:1.2rem;margin-bottom:1.5rem">
+        <div class="row gy-3 align-items-center">
+          <div class="col-sm-4">
+            <span class="text-muted d-block" style="font-size:0.75rem;font-weight:600;text-transform:uppercase">Best Model Algorithm</span>
+            <span class="fw-bold" style="font-size:1.1rem;color:var(--primary)">{{ model_meta.model_name }}</span>
+          </div>
+          <div class="col-sm-4">
+            <span class="text-muted d-block" style="font-size:0.75rem;font-weight:600;text-transform:uppercase">Trained At</span>
+            <span class="fw-bold" style="font-size:0.95rem;color:var(--text-primary)">
+              {% if model_meta.trained_at %}{{ model_meta.trained_at[:16].replace('T', ' ') }}{% else %}N/A{% endif %}
+            </span>
+          </div>
+          <div class="col-sm-4 text-sm-end">
+            <form method="POST" action="{{ url_for('admin_retrain') }}" onsubmit="Loader.show('Retraining all machine learning models...')">
+              <button type="submit" class="btn btn-sm btn-primary-gradient px-3 py-2" style="font-size:0.8rem">
+                <i class="bi bi-arrow-clockwise me-1"></i>Retrain Model
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <h6 class="fw-bold mb-3" style="font-size:0.85rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em">Evaluation Metrics (Test Set)</h6>
+      <div class="row g-2 mb-4">
+        {% set metrics_data = [
+          ('Accuracy', model_meta.accuracy, 'success'),
+          ('Precision', model_meta.precision, 'primary'),
+          ('Recall', model_meta.recall, 'warning'),
+          ('F1-Score', model_meta.f1, 'danger'),
+          ('ROC AUC', model_meta.roc_auc, 'info')
+        ] %}
+        {% for label, val, color_name in metrics_data %}
+        <div class="col">
+          <div style="background:rgba(var(--bs-{{ color_name }}-rgb),0.06);border:1px solid rgba(var(--bs-{{ color_name }}-rgb),0.15);border-radius:var(--radius-sm);padding:0.75rem;text-align:center">
+            <div style="font-size:1.3rem;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;color:var(--{{ color_name }})">
+              {{ "%.1f"|format(val * 100) }}%
+            </div>
+            <div style="font-size:0.7rem;color:var(--text-muted);font-weight:600;margin-top:0.25rem">{{ label }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Feature Importance Summary -->
+      {% if model_meta.feature_importance %}
+      <h6 class="fw-bold mb-3" style="font-size:0.85rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em">Top Risk Factors (Feature Importance)</h6>
+      <div class="d-flex flex-column gap-2">
+        {% for feature, importance in model_meta.feature_importance.items()[:5] %}
+        <div>
+          <div class="d-flex justify-content-between mb-1">
+            <span style="font-size:0.8rem;color:var(--text-secondary)">{{ feature }}</span>
+            <span style="font-size:0.8rem;font-weight:600;color:var(--primary)">{{ "%.1f"|format(importance * 100) }}%</span>
+          </div>
+          <div style="height:5px;background:rgba(99,102,241,0.08);border-radius:99px;overflow:hidden">
+            <div style="height:100%;width:{{ importance * 100 }}%;background:linear-gradient(90deg,#6366f1,#8b5cf6);border-radius:99px"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% else %}
+      <div class="alert alert-warning py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>No model metadata file found. Please train the model.
+        </div>
+        <form method="POST" action="{{ url_for('admin_retrain') }}" onsubmit="Loader.show('Training all machine learning models...')">
+          <button type="submit" class="btn btn-sm btn-warning px-3 py-2 text-white font-weight-bold" style="border-radius:var(--radius-md)">
+            <i class="bi bi-arrow-clockwise me-1"></i>Train Model Now
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ── Column 2: Database Statistics ── -->
+  <div class="col-lg-5">
+    <div class="card-glass p-4 h-100">
+      <h5 class="fw-bold mb-4" style="color:var(--text-primary)"><i class="bi bi-database text-primary me-2"></i>Database Statistics</h5>
+      <div class="d-flex flex-column gap-3">
+        {% for key, label, icon, val in [
+          ('customers', 'Total Customer Records', 'bi-people', db_stats.customers),
+          ('predictions', 'Saved Churn Predictions', 'bi-cpu', db_stats.predictions),
+          ('users', 'Registered Staff Users', 'bi-shield-lock', db_stats.users)
+        ] %}
+        <div class="d-flex align-items-center gap-3 p-3" style="background:var(--input-bg);border:1px solid var(--border-color);border-radius:var(--radius-md)">
+          <div style="width:40px;height:40px;border-radius:50%;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:1.2rem">
+            <i class="bi {{ icon }}"></i>
+          </div>
+          <div class="flex-fill">
+            <div style="font-size:0.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase">{{ label }}</div>
+            <div style="font-size:1.25rem;font-weight:800;color:var(--text-primary);margin-top:0.15rem">{{ val }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="mt-4 p-3" style="background:rgba(99,102,241,0.04);border:1px dashed var(--border-color);border-radius:var(--radius-md)">
+        <h6 class="fw-bold mb-2" style="font-size:0.8rem;color:var(--text-primary)">Database Management Note</h6>
+        <p style="font-size:0.78rem;color:var(--text-muted);line-height:1.5;margin:0">
+          The customer database is seeded with 500 records from the `telco_churn.csv` dataset. Additional predictions generated through the prediction form or API are logged under the predictions table and linked to the active analyst session.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Recent Predictions Table ── -->
+<div class="card-glass p-4">
+  <h5 class="fw-bold mb-3" style="color:var(--text-primary)"><i class="bi bi-clock-history text-primary me-2"></i>Global Predictions Log (Recent)</h5>
+  {% if recent %}
+  <div style="overflow-x:auto">
+    <table class="table-custom">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Analyst</th>
+          <th>Customer ID</th>
+          <th>Prediction</th>
+          <th>Probability</th>
+          <th>Risk Level</th>
+          <th>Confidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in recent %}
+        <tr>
+          <td style="color:var(--text-muted);font-size:0.82rem">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td style="font-weight:600"><i class="bi bi-person text-muted me-1"></i>{{ p.user.username }}</td>
+          <td><span class="font-monospace text-primary" style="font-size:0.85rem">{{ p.customer_id or 'N/A' }}</span></td>
+          <td><span class="badge-custom {% if p.prediction=='Yes' %}badge-yes{% else %}badge-no{% endif %}">{{ p.prediction }}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.5rem">
+              <div style="flex:1;height:4px;background:rgba(99,102,241,0.1);border-radius:99px;overflow:hidden;min-width:60px">
+                <div style="height:100%;width:{{ p.probability }}%;background:{% if p.probability>65 %}#ef4444{% elif p.probability>35 %}#f59e0b{% else %}#10b981{% endif %};border-radius:99px"></div>
+              </div>
+              <span style="font-size:0.82rem;font-weight:600">{{ p.probability }}%</span>
+            </div>
+          </td>
+          <td><span class="badge-custom badge-{{ p.risk_level|lower }}">{{ p.risk_level }}</span></td>
+          <td style="font-weight:600;font-size:0.85rem">{{ p.confidence }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-4 text-muted">
+    <i class="bi bi-slash-circle d-block mb-2" style="font-size:2rem"></i>
+    No predictions have been logged in the system yet.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  initCounters();
+});
+</script>
+{% endblock %}

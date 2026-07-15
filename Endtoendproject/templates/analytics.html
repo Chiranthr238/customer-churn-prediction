@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <div class="section-label">INSIGHTS</div>
+    <h1 class="page-title">Deep Analytics</h1>
+    <p class="page-subtitle">Advanced visualizations — correlation, segmentation, revenue & model performance</p>
+  </div>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm px-3"
+    style="border-radius:var(--radius-md);border-color:var(--border-color);color:var(--text-secondary)">
+    <i class="bi bi-arrow-left me-1"></i>Dashboard
+  </a>
+</div>
+
+{% if not charts %}
+<div class="alert alert-warning">
+  <i class="bi bi-exclamation-triangle me-2"></i>
+  No data available. Please run <code>python ml/train.py</code> first to generate the dataset and model.
+</div>
+{% else %}
+
+<!-- ── Row 1: Heatmap + Revenue Trend ─────────────────────── -->
+<div class="row g-3 mb-3">
+  <div class="col-lg-5">
+    <div class="chart-card">
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--primary);margin-bottom:0.5rem">Correlation Matrix</div>
+      <div class="chart-container" id="chart-heatmap"></div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="chart-card">
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--primary);margin-bottom:0.5rem">Revenue by Tenure</div>
+      <div class="chart-container" id="chart-revenue"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Row 2: Segmentation + Senior ──────────────────────── -->
+<div class="row g-3 mb-3">
+  <div class="col-lg-7">
+    <div class="chart-card">
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--primary);margin-bottom:0.5rem">Customer Segmentation</div>
+      <div class="chart-container" id="chart-seg"></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="chart-card">
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--primary);margin-bottom:0.5rem">Senior Citizen Analysis</div>
+      <div class="chart-container" id="chart-senior"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Row 3: Contract + Internet ────────────────────────── -->
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--primary);margin-bottom:0.5rem">Contract Analysis</div>
+      <div class="chart-container" id="chart-contract"></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--primary);margin-bottom:0.5rem">Internet Service</div>
+      <div class="chart-container" id="chart-internet"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Row 4: Payment + Feature Importance ───────────────── -->
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--primary);margin-bottom:0.5rem">Payment Method Comparison</div>
+      <div class="chart-container" id="chart-payment"></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--primary);margin-bottom:0.5rem">Feature Importance</div>
+      <div class="chart-container" id="chart-fi"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Row 5: Model Comparison ───────────────────────────── -->
+{% if charts.model_comparison %}
+<div class="row g-3 mb-3">
+  <div class="col-12">
+    <div class="chart-card">
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--primary);margin-bottom:0.5rem">Model Performance Comparison</div>
+      <div class="chart-container" id="chart-models" style="min-height:350px"></div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Analytics Summary Stats ───────────────────────────── -->
+<div class="row g-3 mt-1">
+  {% set stats = [
+    ('📊', 'Correlation Heatmap', 'Reveals which numerical features are most correlated with churn. High positive correlation = strong churn predictor.', '#6366f1'),
+    ('💹', 'Revenue by Tenure', 'Shows how average monthly revenue varies across customer tenure segments — longer tenure = lower churn risk.', '#10b981'),
+    ('🎯', 'Segmentation Scatter', 'Maps customers by tenure and charges, colored by churn status — reveals high-risk clusters.', '#f59e0b'),
+    ('🏆', 'Feature Importance', 'Shows which features the best ML model relies on most heavily when making churn predictions.', '#8b5cf6'),
+  ] %}
+  {% for icon, title, desc, color in stats %}
+  <div class="col-sm-6 col-lg-3">
+    <div class="card-glass p-3">
+      <div style="font-size:1.8rem;margin-bottom:0.5rem">{{ icon }}</div>
+      <div style="font-weight:700;font-size:0.9rem;color:var(--text-primary);margin-bottom:0.3rem">{{ title }}</div>
+      <div style="font-size:0.78rem;color:var(--text-muted);line-height:1.5">{{ desc }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  {% if charts %}
+  renderChart('chart-heatmap',  {{ charts.heatmap       | safe }});
+  renderChart('chart-revenue',  {{ charts.revenue_trend | safe }});
+  renderChart('chart-seg',      {{ charts.segmentation  | safe }});
+  renderChart('chart-senior',   {{ charts.senior        | safe }});
+  renderChart('chart-contract', {{ charts.contract      | safe }});
+  renderChart('chart-internet', {{ charts.internet      | safe }});
+  renderChart('chart-payment',  {{ charts.payment       | safe }});
+  {% if charts.feature_importance %}
+  renderChart('chart-fi',       {{ charts.feature_importance | safe }});
+  {% endif %}
+  {% if charts.model_comparison %}
+  renderChart('chart-models',   {{ charts.model_comparison  | safe }});
+  {% endif %}
+  {% endif %}
+});
+</script>
+{% endblock %}

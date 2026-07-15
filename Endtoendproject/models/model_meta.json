@@ -1,0 +1,106 @@
+{
+  "model_name": "Decision Tree",
+  "feature_columns": [
+    "gender",
+    "Partner",
+    "Dependents",
+    "PhoneService",
+    "MultipleLines",
+    "InternetService",
+    "OnlineSecurity",
+    "OnlineBackup",
+    "DeviceProtection",
+    "TechSupport",
+    "StreamingTV",
+    "StreamingMovies",
+    "Contract",
+    "PaperlessBilling",
+    "PaymentMethod",
+    "SeniorCitizen",
+    "tenure",
+    "MonthlyCharges",
+    "TotalCharges"
+  ],
+  "categorical_features": [
+    "gender",
+    "Partner",
+    "Dependents",
+    "PhoneService",
+    "MultipleLines",
+    "InternetService",
+    "OnlineSecurity",
+    "OnlineBackup",
+    "DeviceProtection",
+    "TechSupport",
+    "StreamingTV",
+    "StreamingMovies",
+    "Contract",
+    "PaperlessBilling",
+    "PaymentMethod"
+  ],
+  "numerical_features": [
+    "SeniorCitizen",
+    "tenure",
+    "MonthlyCharges",
+    "TotalCharges"
+  ],
+  "accuracy": 0.6529453513129879,
+  "precision": 0.5509259259259259,
+  "recall": 0.44652908067542213,
+  "f1": 0.49326424870466323,
+  "roc_auc": 0.6472292186040934,
+  "feature_importance": {
+    "Contract": 0.2702430680390595,
+    "tenure": 0.1750351202114288,
+    "TotalCharges": 0.1329659907418534,
+    "MonthlyCharges": 0.12411837151894405,
+    "InternetService": 0.06237521715696105,
+    "PaymentMethod": 0.04900229599459427,
+    "gender": 0.023550804515968644,
+    "Dependents": 0.023499580205229704,
+    "PhoneService": 0.021375717260493025,
+    "StreamingTV": 0.02105494569017514,
+    "StreamingMovies": 0.019976489327064025,
+    "Partner": 0.01615930006438661,
+    "PaperlessBilling": 0.015150185637997327,
+    "OnlineBackup": 0.013291636926097779,
+    "OnlineSecurity": 0.01102727714601705,
+    "TechSupport": 0.007699048749070583,
+    "MultipleLines": 0.005599230937101275,
+    "SeniorCitizen": 0.0041887627298872,
+    "DeviceProtection": 0.0036869571476706004
+  },
+  "all_model_results": {
+    "Logistic Regression": {
+      "accuracy": 0.6508161816891412,
+      "precision": 0.5597667638483965,
+      "recall": 0.3602251407129456,
+      "f1": 0.4383561643835616,
+      "roc_auc": 0.6884932363549136
+    },
+    "Decision Tree": {
+      "accuracy": 0.6529453513129879,
+      "precision": 0.5509259259259259,
+      "recall": 0.44652908067542213,
+      "f1": 0.49326424870466323,
+      "roc_auc": 0.6472292186040934
+    },
+    "Random Forest": {
+      "accuracy": 0.6699787083037615,
+      "precision": 0.603030303030303,
+      "recall": 0.37335834896810505,
+      "f1": 0.46118192352259557,
+      "roc_auc": 0.6978226974050562
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.6543647977288858,
+      "precision": 0.5575,
+      "recall": 0.41838649155722324,
+      "f1": 0.4780278670953912,
+      "roc_auc": 0.6960150607828522
+    }
+  },
+  "dataset_size": 7043,
+  "churn_rate": 0.37824790572199346,
+  "trained_at": "2026-07-15T14:32:27.585040"
+}

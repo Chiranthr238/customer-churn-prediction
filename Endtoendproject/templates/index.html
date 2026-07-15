@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block body %}
+<!-- ── Hero ──────────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="container py-5">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <div class="hero-badge animate-fadeIn">
+          <span>🚀</span> AI-Powered Churn Intelligence
+        </div>
+        <h1 class="hero-title animate-slideUp">
+          Predict & Prevent<br>
+          <span class="gradient-text">Customer Churn</span><br>
+          Before It Happens
+        </h1>
+        <p class="hero-desc animate-fadeIn">
+          Leverage advanced machine learning to identify at-risk telecom customers,
+          understand churn drivers, and take proactive retention actions — all in one
+          beautiful analytics platform.
+        </p>
+        <div class="d-flex flex-wrap gap-3 animate-slideUp">
+          {% if current_user.is_authenticated %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary-gradient btn-lg px-4">
+            <i class="bi bi-grid-1x2 me-2"></i>Go to Dashboard
+          </a>
+          <a href="{{ url_for('predict') }}" class="btn btn-outline-primary-custom btn-lg px-4">
+            <i class="bi bi-cpu me-2"></i>Make Prediction
+          </a>
+          {% else %}
+          <a href="{{ url_for('register') }}" class="btn btn-primary-gradient btn-lg px-4">
+            <i class="bi bi-rocket me-2"></i>Get Started Free
+          </a>
+          <a href="{{ url_for('login') }}" class="btn btn-outline-primary-custom btn-lg px-4">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+          </a>
+          {% endif %}
+        </div>
+
+        <!-- Stats row -->
+        <div class="hero-stats animate-fadeIn">
+          <div>
+            <div class="hero-stat-value">7K+</div>
+            <div class="hero-stat-label">Records Analyzed</div>
+          </div>
+          <div>
+            <div class="hero-stat-value">4</div>
+            <div class="hero-stat-label">ML Models</div>
+          </div>
+          <div>
+            <div class="hero-stat-value">92%+</div>
+            <div class="hero-stat-label">Accuracy</div>
+          </div>
+          <div>
+            <div class="hero-stat-value">8</div>
+            <div class="hero-stat-label">Analytics Pages</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 d-flex justify-content-center">
+        <!-- Mock dashboard card -->
+        <div class="hero-mockup animate-slideUp" style="width:100%;max-width:460px">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span style="font-weight:700;color:var(--text-primary);font-size:0.95rem">Live Prediction Result</span>
+            <span class="badge-custom badge-high" style="padding:0.35rem 0.8rem;border-radius:99px;font-size:0.75rem;font-weight:700;background:rgba(239,68,68,0.1);color:#ef4444">High Risk</span>
+          </div>
+          <!-- Fake gauge -->
+          <div class="d-flex align-items-center gap-4 mb-3">
+            <div id="heroGauge"></div>
+            <div>
+              <div style="font-size:2rem;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;color:var(--text-primary)">Churn: Yes</div>
+              <div style="color:var(--text-muted);font-size:0.85rem">Confidence: 87.3%</div>
+              <div style="color:var(--text-muted);font-size:0.85rem">Risk Level: <span style="color:#ef4444;font-weight:700">High</span></div>
+            </div>
+          </div>
+          <div style="background:rgba(99,102,241,0.06);border-radius:10px;padding:1rem">
+            <div class="d-flex justify-content-between mb-2">
+              <span style="font-size:0.8rem;color:var(--text-muted)">Contract Type</span>
+              <span style="font-size:0.8rem;font-weight:600;color:var(--text-primary)">Month-to-Month</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span style="font-size:0.8rem;color:var(--text-muted)">Monthly Charges</span>
+              <span style="font-size:0.8rem;font-weight:600;color:var(--text-primary)">$89.50</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span style="font-size:0.8rem;color:var(--text-muted)">Tenure</span>
+              <span style="font-size:0.8rem;font-weight:600;color:var(--text-primary)">3 months</span>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span style="font-size:0.8rem;color:var(--text-muted)">Internet Service</span>
+              <span style="font-size:0.8rem;font-weight:600;color:var(--text-primary)">Fiber Optic</span>
+            </div>
+          </div>
+          <!-- Mini bar chart -->
+          <div class="mt-3">
+            <div style="font-size:0.75rem;color:var(--text-muted);font-weight:600;margin-bottom:0.5rem">TOP RISK FACTORS</div>
+            {% set factors = [('Contract Type', 78), ('Tenure', 65), ('Monthly Charges', 54), ('Tech Support', 42)] %}
+            {% for label, pct in factors %}
+            <div class="mb-1">
+              <div class="d-flex justify-content-between mb-1">
+                <span style="font-size:0.75rem;color:var(--text-secondary)">{{ label }}</span>
+                <span style="font-size:0.75rem;font-weight:600;color:var(--primary)">{{ pct }}%</span>
+              </div>
+              <div style="height:4px;background:rgba(99,102,241,0.1);border-radius:99px;overflow:hidden">
+                <div style="height:100%;width:{{ pct }}%;background:linear-gradient(90deg,#6366f1,#8b5cf6);border-radius:99px;transition:width 1s ease"></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ───────────────────────────────────────────── -->
+<section style="padding:5rem 0;background:var(--bg-base)">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label">CAPABILITIES</div>
+      <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:2.2rem;font-weight:800;color:var(--text-primary)">
+        Everything you need to<br><span class="gradient-text">fight customer churn</span>
+      </h2>
+    </div>
+    <div class="row g-4">
+      {% set features = [
+        ('🤖', 'AI Prediction Engine', 'Run real-time churn predictions using an ensemble of 4 trained ML models with probability scores and risk levels.', 'bg-primary-soft', '#6366f1'),
+        ('📊', 'Interactive Dashboard', 'Visualize KPIs, churn trends, and customer segments with 7+ fully interactive Plotly charts.', 'bg-success-soft', '#10b981'),
+        ('🔍', 'Customer Search', 'Instantly look up any customer by ID, view their full profile, subscription details, and predicted churn risk.', 'bg-info-soft', '#3b82f6'),
+        ('📈', 'Deep Analytics', 'Dive into correlation heatmaps, revenue analysis, customer segmentation, and feature importance charts.', 'bg-warning-soft', '#f59e0b'),
+        ('💡', 'Retention Recommendations', 'Get AI-powered, personalized retention strategies for at-risk customers — discounts, contract upgrades, and more.', 'bg-primary-soft', '#8b5cf6'),
+        ('📄', 'Reports & Exports', 'Download professional PDF reports or export prediction history to CSV for stakeholder presentations.', 'bg-danger-soft', '#ef4444'),
+        ('🔒', 'Secure Authentication', 'Role-based access with secure session management and password hashing for users and admins.', 'bg-success-soft', '#14b8a6'),
+        ('🌙', 'Dark / Light Mode', 'Toggle between beautiful dark and light themes — your eyes will thank you.', 'bg-info-soft', '#ec4899'),
+      ] %}
+      {% for icon, title, desc, bg, color in features %}
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon {{ bg }}" style="color:{{ color }}">{{ icon }}</div>
+          <h5 style="font-weight:700;color:var(--text-primary);margin-bottom:0.6rem">{{ title }}</h5>
+          <p style="color:var(--text-muted);font-size:0.875rem;line-height:1.6;margin:0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── ML Models Banner ────────────────────────────────────── -->
+<section style="padding:4rem 0;background:linear-gradient(135deg,rgba(99,102,241,0.08),rgba(139,92,246,0.08))">
+  <div class="container">
+    <div class="row align-items-center gy-4">
+      <div class="col-lg-5">
+        <div class="section-label">MACHINE LEARNING PIPELINE</div>
+        <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.9rem;font-weight:800;color:var(--text-primary);margin-bottom:1rem">
+          Four models trained &<br>compared automatically
+        </h2>
+        <p style="color:var(--text-secondary);font-size:0.95rem;line-height:1.7">
+          Our pipeline trains Logistic Regression, Decision Tree, Random Forest, and
+          Gradient Boosting — then automatically selects the best performer by F1-score.
+          No manual tuning required.
+        </p>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          {% set models = [
+            ('🔷', 'Logistic Regression', 'Fast baseline model with high interpretability', '#3b82f6'),
+            ('🌲', 'Decision Tree', 'Rule-based model with clear feature splits', '#10b981'),
+            ('🌳', 'Random Forest', 'Ensemble of trees for robust predictions', '#8b5cf6'),
+            ('⚡', 'Gradient Boosting', 'Best-in-class accuracy via boosted ensemble', '#f59e0b'),
+          ] %}
+          {% for icon, name, desc, color in models %}
+          <div class="col-sm-6">
+            <div class="kpi-card" style="--kpi-accent:{{ color }};padding:1.2rem">
+              <div class="d-flex align-items-start gap-3">
+                <span style="font-size:1.5rem;flex-shrink:0">{{ icon }}</span>
+                <div>
+                  <div style="font-weight:700;color:var(--text-primary);font-size:0.9rem">{{ name }}</div>
+                  <div style="color:var(--text-muted);font-size:0.78rem;margin-top:0.2rem">{{ desc }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ─────────────────────────────────────────────────── -->
+<section style="padding:5rem 0;background:var(--bg-base)">
+  <div class="container text-center">
+    <div style="max-width:560px;margin:0 auto">
+      <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:2rem;font-weight:800;color:var(--text-primary);margin-bottom:1rem">
+        Ready to reduce churn?
+      </h2>
+      <p style="color:var(--text-muted);font-size:1rem;margin-bottom:2rem">
+        Join thousands of telecom analysts using ChurnGuard AI to identify at-risk customers
+        and take decisive retention actions.
+      </p>
+      {% if current_user.is_authenticated %}
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary-gradient btn-lg px-5">
+        <i class="bi bi-arrow-right-circle me-2"></i>Open Dashboard
+      </a>
+      {% else %}
+      <a href="{{ url_for('register') }}" class="btn btn-primary-gradient btn-lg px-5">
+        <i class="bi bi-rocket me-2"></i>Start for Free
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  drawGauge('heroGauge', 82, '#ef4444');
+});
+</script>
+{% endblock %}

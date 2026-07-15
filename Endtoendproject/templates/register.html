@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block body %}
+<div class="auth-container">
+  <div class="auth-card animate-slideUp" style="max-width:480px">
+    <div class="auth-logo mb-1">🔮 ChurnGuard AI</div>
+    <p class="text-center mb-4" style="color:var(--text-muted);font-size:0.875rem">Create your analytics account</p>
+
+    <form method="POST" action="{{ url_for('register') }}" id="registerForm">
+      <div class="mb-3">
+        <label class="form-label-custom" for="username">Username</label>
+        <div style="position:relative">
+          <i class="bi bi-person" style="position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--text-muted)"></i>
+          <input type="text" id="username" name="username" class="form-control-custom" style="padding-left:2.75rem"
+            placeholder="Choose a username" required minlength="3" maxlength="30" autocomplete="username"/>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label-custom" for="email">Email Address</label>
+        <div style="position:relative">
+          <i class="bi bi-envelope" style="position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--text-muted)"></i>
+          <input type="email" id="email" name="email" class="form-control-custom" style="padding-left:2.75rem"
+            placeholder="you@example.com" required autocomplete="email"/>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label-custom" for="password">Password</label>
+        <div style="position:relative">
+          <i class="bi bi-lock" style="position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--text-muted)"></i>
+          <input type="password" id="password" name="password" class="form-control-custom" style="padding-left:2.75rem;padding-right:2.75rem"
+            placeholder="Min 8 characters" required minlength="8" autocomplete="new-password" oninput="checkStrength(this.value)"/>
+          <button type="button" onclick="togglePwd('password','pwdIcon1')"
+            style="position:absolute;right:1rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);padding:0">
+            <i class="bi bi-eye" id="pwdIcon1"></i>
+          </button>
+        </div>
+        <!-- Strength meter -->
+        <div class="mt-1" style="height:4px;background:var(--input-border);border-radius:99px;overflow:hidden">
+          <div id="strengthBar" style="height:100%;width:0%;border-radius:99px;transition:all 0.3s ease"></div>
+        </div>
+        <div id="strengthText" style="font-size:0.72rem;color:var(--text-muted);margin-top:0.2rem"></div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label-custom" for="confirm_password">Confirm Password</label>
+        <div style="position:relative">
+          <i class="bi bi-lock-fill" style="position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--text-muted)"></i>
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control-custom" style="padding-left:2.75rem;padding-right:2.75rem"
+            placeholder="Repeat password" required autocomplete="new-password" oninput="checkMatch()"/>
+          <button type="button" onclick="togglePwd('confirm_password','pwdIcon2')"
+            style="position:absolute;right:1rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);padding:0">
+            <i class="bi bi-eye" id="pwdIcon2"></i>
+          </button>
+        </div>
+        <div id="matchText" style="font-size:0.72rem;margin-top:0.2rem"></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary-gradient w-100 py-2" style="font-size:0.95rem">
+        <i class="bi bi-person-plus me-2"></i>Create Account
+      </button>
+    </form>
+
+    <div class="text-center mt-4" style="color:var(--text-muted);font-size:0.875rem">
+      Already have an account?
+      <a href="{{ url_for('login') }}" style="color:var(--primary);font-weight:600;text-decoration:none"> Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function togglePwd(inputId, iconId) {
+  const input = document.getElementById(inputId);
+  const icon  = document.getElementById(iconId);
+  input.type = input.type === 'password' ? 'text' : 'password';
+  icon.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+
+function checkStrength(val) {
+  const bar  = document.getElementById('strengthBar');
+  const text = document.getElementById('strengthText');
+  let score = 0;
+  if (val.length >= 8)  score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const levels = [
+    { pct: '25%', color: '#ef4444', label: 'Weak' },
+    { pct: '50%', color: '#f59e0b', label: 'Fair' },
+    { pct: '75%', color: '#3b82f6', label: 'Good' },
+    { pct: '100%',color: '#10b981', label: 'Strong' },
+  ];
+  const level = levels[score - 1] || { pct: '0%', color: 'transparent', label: '' };
+  bar.style.width = level.pct;
+  bar.style.background = level.color;
+  text.textContent = level.label ? `Password strength: ${level.label}` : '';
+  text.style.color = level.color;
+}
+
+function checkMatch() {
+  const p1  = document.getElementById('password').value;
+  const p2  = document.getElementById('confirm_password').value;
+  const el  = document.getElementById('matchText');
+  if (!p2) { el.textContent = ''; return; }
+  if (p1 === p2) {
+    el.textContent = '✓ Passwords match';
+    el.style.color = '#10b981';
+  } else {
+    el.textContent = '✗ Passwords do not match';
+    el.style.color = '#ef4444';
+  }
+}
+</script>
+{% endblock %}
